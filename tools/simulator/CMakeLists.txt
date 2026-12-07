@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(QuickSortVisuals LANGUAGES CXX)
+add_executable(quicksort_visuals main.cpp)
+target_include_directories(quicksort_visuals PRIVATE ../../src)
+target_compile_features(quicksort_visuals PRIVATE cxx_std_11)

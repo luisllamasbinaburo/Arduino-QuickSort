@@ -17,74 +17,85 @@
 #ifndef _QuickSortLib_h
 #define _QuickSortLib_h
 
-#if defined(ARDUINO) && ARDUINO >= 100
-#include "Arduino.h"
-#else
-#include "WProgram.h"
-#endif
+#include <stddef.h>
 
 template <typename T>
 class QuickSort
 {
 public:
 	static void SortAscending(T* arr, const size_t left, const size_t right);
+	static void SortDescending(T* arr, const size_t left, const size_t right);
+	// Retained for compatibility with existing sketches.
 	static void SortDescencing(T* arr, const size_t left, const size_t right);
+
+private:
+	static void Sort(T* data, size_t left, size_t right, bool ascending);
 };
 
 
 template <typename T>
 void QuickSort<T>::SortAscending(T* data, const size_t left, const size_t right)
 {
-	size_t leftIndex = left;
-	size_t rightIndex = right;
-	T tmpItem;
+	Sort(data, left, right, true);
+}
 
-	int pivot = data[(left + right) / 2];
-	while (leftIndex <= rightIndex)
-	{
-		while (data[leftIndex]<pivot) leftIndex++;
-		while (data[rightIndex]>pivot) rightIndex--;
-		if (leftIndex <= rightIndex)
-		{
-			tmpItem = data[leftIndex];
-			data[leftIndex] = data[rightIndex];
-			data[rightIndex] = tmpItem;
-			leftIndex++;
-			rightIndex--;
-		}
-	}
-
-	if (left<rightIndex)
-		QuickSort<T>::SortAscending(data, left, rightIndex);
-	if (leftIndex<right)
-		QuickSort<T>::SortAscending(data, leftIndex, right);
+template <typename T>
+void QuickSort<T>::SortDescending(T* data, const size_t left, const size_t right)
+{
+	Sort(data, left, right, false);
 }
 
 template <typename T>
 void QuickSort<T>::SortDescencing(T* data, const size_t left, const size_t right)
 {
-	size_t leftIndex = left;
-	size_t rightIndex = right;
-	T tmpItem;
+	SortDescending(data, left, right);
+}
 
-	int pivot = data[(left + right) / 2];
-	while (leftIndex <= rightIndex)
+template <typename T>
+void QuickSort<T>::Sort(T* data, size_t left, size_t right, bool ascending)
+{
+	if (data == NULL) return;
+	while (left < right)
 	{
-		while (data[leftIndex]>pivot) leftIndex++;
-		while (data[rightIndex]<pivot) rightIndex--;
-		if (leftIndex <= rightIndex)
+		size_t i = left;
+		size_t j = right;
+		const T pivot = data[left + (right - left) / 2];
+		bool leftExhausted = false;
+		for (;;)
 		{
-			tmpItem = data[leftIndex];
-			data[leftIndex] = data[rightIndex];
-			data[rightIndex] = tmpItem;
-			leftIndex++;
-			rightIndex--;
+			// The pivot acts as a sentinel for both scans.
+			while (ascending ? data[i] < pivot : pivot < data[i]) ++i;
+			while (ascending ? pivot < data[j] : data[j] < pivot) --j;
+			if (i > j) break;
+			const T temporary = data[i];
+			data[i] = data[j];
+			data[j] = temporary;
+			++i;
+			// Do not decrement an unsigned index below the current range.
+			if (j == left)
+			{
+				leftExhausted = true;
+				break;
+			}
+			--j;
+			if (i > j) break;
+		}
+
+		const size_t leftSize = leftExhausted ? 0 : j - left + 1;
+		const size_t rightSize = i <= right ? right - i + 1 : 0;
+		// Recurse into the smaller partition; iterate over the larger one.
+		// This bounds stack depth even when partition sizes are unbalanced.
+		if (leftSize < rightSize)
+		{
+			if (leftSize > 1) Sort(data, left, j, ascending);
+			left = i;
+		}
+		else
+		{
+			if (rightSize > 1) Sort(data, i, right, ascending);
+			if (leftExhausted) return;
+			right = j;
 		}
 	}
-
-	if (left<rightIndex)
-		QuickSort<T>::SortDescencing(data, left, rightIndex);
-	if (leftIndex<right)
-		QuickSort<T>::SortDescencing(data, leftIndex, right);
 }
 #endif

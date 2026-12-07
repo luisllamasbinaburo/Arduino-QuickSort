@@ -12,6 +12,7 @@ QuickSort	KEYWORD1
 #######################################
 SortAscending	KEYWORD2
 SortDescending	KEYWORD2
+SortDescencing	KEYWORD2
 
 #######################################
 # Constants (LITERAL1)

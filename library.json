@@ -1,0 +1,12 @@
+{
+  "name": "QuickSortLib",
+  "version": "1.2.1",
+  "description": "In-place ascending and descending quicksort for inclusive array ranges.",
+  "keywords": ["sort", "quicksort", "array"],
+  "authors": [{"name": "Luis Llamas", "url": "https://www.luisllamas.es"}],
+  "repository": {"type": "git", "url": "https://github.com/luisllamasbinaburo/Arduino-QuickSort.git"},
+  "license": "GPL-3.0-or-later AND Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "*",
+  "headers": "QuickSortLib.h"
+}

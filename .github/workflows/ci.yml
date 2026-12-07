@@ -1,0 +1,41 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S extras/test -B build-test -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-test --parallel
+      - run: ctest --test-dir build-test --output-on-failure
+      - run: cmake -S tools/simulator -B build-visuals -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build-visuals --parallel
+      - run: ./build-visuals/quicksort_visuals docs/images/quicksort.svg
+      - run: git diff --exit-code -- docs/images
+  arduino:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - core: arduino:avr
+            fqbn: arduino:avr:uno
+          - core: esp8266:esp8266
+            fqbn: esp8266:esp8266:nodemcuv2
+          - core: esp32:esp32
+            fqbn: esp32:esp32:esp32
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install board core
+        run: >-
+          arduino-cli core install ${{ matrix.core }}
+          --additional-urls https://arduino.esp8266.com/stable/package_esp8266com_index.json,https://espressif.github.io/arduino-esp32/package_esp32_index.json
+      - name: Compile every example
+        shell: bash
+        run: |
+          for sketch in examples/*; do
+            arduino-cli compile --fqbn '${{ matrix.fqbn }}' --library . --warnings all "$sketch"
+          done
