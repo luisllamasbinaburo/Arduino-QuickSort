@@ -25,9 +25,9 @@ void setup()
 {
 	Serial.begin(115200);
 
-	Serial.println("Ordenando 100 integers");
+	Serial.println("Sorting 100 floating-point values");
 	unsigned long timeCount = micros();
-	QuickSort::SortAscending(values100, 0, values100Length - 1);
+	QuickSort<float>::SortAscending(values100, 0, values100Length - 1);
 	timeCount = micros() - timeCount;
 	printArray(values100, values100Length);
 	Serial.println();
