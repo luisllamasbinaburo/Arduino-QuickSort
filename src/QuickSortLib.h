@@ -1,4 +1,4 @@
-//Copyright (c) 2016 Luis Llamas 
+//Copyright (c) 2016 Luis Llamas
 //www.luisllamas.es
 //
 //This library is free software: you can redistribute it and/or modify
