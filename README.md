@@ -2,7 +2,7 @@
 
 In-place ascending and descending array sorting for Arduino, with no second array to allocate.
 
-![QuickSort — an Arduino library by Luis Llamas](docs/images/cover.svg)
+![QuickSort input, ascending result, and descending result](docs/images/quicksort.svg)
 
 [![CI](https://github.com/luisllamasbinaburo/Arduino-QuickSort/actions/workflows/ci.yml/badge.svg)](https://github.com/luisllamasbinaburo/Arduino-QuickSort/actions/workflows/ci.yml)
 
@@ -54,8 +54,6 @@ lib_deps = https://github.com/luisllamasbinaburo/Arduino-QuickSort.git
 Include `QuickSortLib.h`. There are no additional library dependencies.
 
 ## How it works
-
-![QuickSort input, ascending result, and descending result](docs/images/quicksort.svg)
 
 The library copies the middle element as a pivot, moves values to the appropriate side, and repeats for each partition. The pivot keeps the original element type, so fractional values are not truncated. It recurses into the smaller partition and processes the larger one iteratively to bound call-stack depth.
 
